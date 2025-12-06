@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swad Gorakhpur Ka | Modern Culinary Experience</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts: Cormorant Garamond (Elegant) & Manrope (Modern Clean) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@200;300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        bg: '#0A0A0A',
+                        surface: '#121212',
+                        primary: '#E8AA42', // Saffron Gold
+                        secondary: '#F5F5F5',
+                        accent: '#2E2E2E',
+                    },
+                    cursor: {
+                        'none': 'none',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styles */
+        html.lenis {
+            height: auto;
+        }
+
+        body {
+            background-color: #0A0A0A;
+            color: #F5F5F5;
+            cursor: none;
+            /* Custom Cursor */
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #E8AA42;
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(232, 170, 66, 0.5);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.2s, height 0.2s, background-color 0.2s, transform 0.1s;
+            mix-blend-mode: difference;
+        }
+
+        /* Grain Texture */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            opacity: 0.04;
+            pointer-events: none;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Typography Utilities */
+        .text-reveal {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+            transform: translateY(100%);
+            opacity: 0;
+        }
+
+        /* Magnetic Button */
+        .magnetic-wrap {
+            display: inline-block;
+            position: relative;
+        }
+
+        /* Image Parallax Container */
+        .img-container {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .img-container img {
+            transform: scale(1.2);
+            will-change: transform;
+        }
+
+        /* Marquee */
+        .marquee {
+            position: relative;
+            width: 100vw;
+            max-width: 100%;
+            height: 120px;
+            overflow-x: hidden;
+        }
+
+        .track {
+            position: absolute;
+            white-space: nowrap;
+            will-change: transform;
+            animation: marquee 30s linear infinite;
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Loader */
+        .loader-curtain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #E8AA42;
+            z-index: 10000;
+            transform-origin: top;
+        }
+
+        .loader-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10001;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            color: #0A0A0A;
+            overflow: hidden;
+        }
+
+        /* Fade In Section Animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- Preloader -->
+    <div class="loader-text">
+        <span class="inline-block overflow-hidden">
+            <span class="inline-block translate-y-full" id="load-word">Swad.</span>
+        </span>
+    </div>
+    <div class="loader-curtain" id="curtain"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-8 py-6 mix-blend-difference text-[#F5F5F5]">
+        <div class="flex justify-between items-center">
+            <a href="#" class="magnetic-wrap group hover-trigger">
+                <span class="font-serif text-2xl font-bold tracking-tight">SGK<span class="text-primary">.</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-12 text-xs font-bold tracking-[0.2em] uppercase">
+                <a href="#experience"
+                    class="magnetic-wrap hover-trigger hover:text-primary transition-colors">Experience</a>
+                <a href="#menu" class="magnetic-wrap hover-trigger hover:text-primary transition-colors">Menu</a>
+                <a href="#gallery" class="magnetic-wrap hover-trigger hover:text-primary transition-colors">Visuals</a>
+                <a href="#events" class="magnetic-wrap hover-trigger hover:text-primary transition-colors">Events</a>
+            </div>
+
+            <div class="magnetic-wrap hover-trigger">
+                <button
+                    class="border border-white/30 px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-[#F5F5F5] hover:text-black transition-all duration-500">
+                    Reserve Table
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="h-screen flex items-center justify-center relative overflow-hidden px-6" data-scroll-section>
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=2070&auto=format&fit=crop"
+                class="w-full h-full object-cover opacity-40 parallax-bg">
+            <div class="absolute inset-0 bg-gradient-to-b from-bg/60 via-transparent to-bg"></div>
+        </div>
+
+        <div class="relative z-10 text-center w-full">
+            <div class="overflow-hidden mb-6 flex justify-center">
+                <p class="text-primary text-xs font-bold tracking-[0.4em] uppercase text-reveal">Est. Gorakhpur • 2024
+                </p>
+            </div>
+
+            <div class="overflow-hidden">
+                <h1 class="text-[12vw] font-serif leading-[0.85] text-[#F5F5F5] italic text-reveal">
+                    Swad
+                </h1>
+            </div>
+            <div class="overflow-hidden mb-12">
+                <h1
+                    class="text-[12vw] font-serif leading-[0.85] text-transparent bg-clip-text bg-gradient-to-r from-[#F5F5F5] to-[#E8AA42] text-reveal">
+                    Gorakhpur Ka
+                </h1>
+            </div>
+
+            <div class="overflow-hidden flex justify-center mt-8">
+                <div class="w-px h-32 bg-white/20 origin-top scale-y-0" id="hero-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Philosophy -->
+    <section id="experience" class="py-32 px-6 md:px-20 relative z-10 bg-bg" data-scroll-section>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
+            <div class="md:col-span-5 space-y-8 fade-up">
+                <span class="text-primary text-xs font-bold tracking-[0.2em] uppercase block mb-4">The Heritage</span>
+                <h2 class="text-5xl md:text-7xl font-serif leading-tight text-[#F5F5F5]">
+                    A Symphony of <br> <span class="italic text-primary">Spices.</span>
+                </h2>
+                <p class="text-lg text-gray-400 font-light leading-relaxed">
+                    Where tradition meets modern gastronomy. We bring the authentic flavors of Gorakhpur to your plate,
+                    reimagined with contemporary finesse and artistic presentation.
+                </p>
+                <div class="pt-8">
+                    <a href="#"
+                        class="inline-flex items-center gap-4 text-[#F5F5F5] hover:text-primary transition hover-trigger group">
+                        <span class="uppercase text-xs tracking-widest">Read Our Story</span>
+                        <div class="w-12 h-px bg-white/30 group-hover:w-20 group-hover:bg-primary transition-all"></div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="md:col-span-7 relative pl-10 fade-up">
+                <div class="img-container w-full h-[600px] rounded-t-full rounded-b-[200px]">
+                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop"
+                        class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-1000 parallax-img">
+                </div>
+                <!-- Floating Circle -->
+                <div
+                    class="absolute -bottom-10 -left-10 w-40 h-40 bg-surface rounded-full flex items-center justify-center border border-white/10 rotate-anim">
+                    <svg viewBox="0 0 100 100" width="140" height="140">
+                        <defs>
+                            <path id="circle" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
+                        </defs>
+                        <text font-size="10" fill="#E8AA42" letter-spacing="3">
+                            <textPath xlink:href="#circle">
+                                AUTHENTIC • TASTE • OF • GORAKHPUR •
+                            </textPath>
+                        </text>
+                    </svg>
+                    <i class="fas fa-utensils text-white text-xl absolute"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <section class="py-20 border-y border-white/5 bg-[#0C0C0C] overflow-hidden" data-scroll-section>
+        <div class="marquee">
+            <div class="track text-8xl font-serif italic text-white/10 flex items-center">
+                <span class="mx-8">Fine Dining</span>
+                <span class="mx-8 text-primary text-4xl">✦</span>
+                <span class="mx-8">Authentic Flavors</span>
+                <span class="mx-8 text-primary text-4xl">✦</span>
+                <span class="mx-8">Culinary Art</span>
+                <span class="mx-8 text-primary text-4xl">✦</span>
+                <span class="mx-8">Modern Ambience</span>
+                <span class="mx-8 text-primary text-4xl">✦</span>
+                <span class="mx-8">Fine Dining</span>
+                <span class="mx-8 text-primary text-4xl">✦</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Menu (List Style) -->
+    <section id="menu" class="py-40 px-6 md:px-32 relative bg-bg" data-scroll-section>
+        <div class="flex justify-between items-end mb-24 border-b border-white/10 pb-8 fade-up">
+            <div>
+                <span class="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-2 block">Signature
+                    Dishes</span>
+                <h2 class="text-6xl font-serif text-white">Chef's <span class="italic text-primary">Table</span></h2>
+            </div>
+            <span class="text-gray-500 text-xs tracking-widest uppercase hidden md:block">Selection</span>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Item 1 -->
+            <div
+                class="group flex justify-between items-center py-10 border-b border-white/5 hover:border-primary/50 transition-all duration-500 cursor-none hover-trigger relative menu-item fade-up">
+                <div class="relative z-10">
+                    <div class="flex items-baseline gap-8">
+                        <span class="text-xs text-primary font-mono">01</span>
+                        <h3
+                            class="text-5xl font-serif text-white group-hover:italic group-hover:text-primary transition-all duration-500">
+                            Royal Thali</h3>
+                    </div>
+                    <p
+                        class="text-sm text-gray-500 mt-2 ml-12 opacity-0 group-hover:opacity-100 transition duration-500 transform translate-y-2 group-hover:translate-y-0">
+                        Rich gravies, fragrant rice, naan assortment.</p>
+                </div>
+                <span class="text-xl text-gray-400 group-hover:text-white font-serif relative z-10">₹450</span>
+                <!-- Hover Image Reveal -->
+                <div
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[200px] rounded-lg overflow-hidden opacity-0 group-hover:opacity-100 transition duration-500 pointer-events-none z-0 rotate-[-5deg] group-hover:rotate-0">
+                    <img src="https://www.holidayhometimes.com/wp-content/uploads/2012/09/HHT-rajasthan.jpg"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div
+                class="group flex justify-between items-center py-10 border-b border-white/5 hover:border-primary/50 transition-all duration-500 cursor-none hover-trigger relative menu-item fade-up">
+                <div class="relative z-10">
+                    <div class="flex items-baseline gap-8">
+                        <span class="text-xs text-primary font-mono">02</span>
+                        <h3
+                            class="text-5xl font-serif text-white group-hover:italic group-hover:text-primary transition-all duration-500">
+                            Gorakhpuri Kebab</h3>
+                    </div>
+                    <p
+                        class="text-sm text-gray-500 mt-2 ml-12 opacity-0 group-hover:opacity-100 transition duration-500 transform translate-y-2 group-hover:translate-y-0">
+                        Spiced minced meat, clay oven roasted.</p>
+                </div>
+                <span class="text-xl text-gray-400 group-hover:text-white font-serif relative z-10">₹320</span>
+                <div
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[200px] rounded-lg overflow-hidden opacity-0 group-hover:opacity-100 transition duration-500 pointer-events-none z-0 rotate-[5deg] group-hover:rotate-0">
+                    <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=2080&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div
+                class="group flex justify-between items-center py-10 border-b border-white/5 hover:border-primary/50 transition-all duration-500 cursor-none hover-trigger relative menu-item fade-up">
+                <div class="relative z-10">
+                    <div class="flex items-baseline gap-8">
+                        <span class="text-xs text-primary font-mono">03</span>
+                        <h3
+                            class="text-5xl font-serif text-white group-hover:italic group-hover:text-primary transition-all duration-500">
+                            Saffron Biryani</h3>
+                    </div>
+                    <p
+                        class="text-sm text-gray-500 mt-2 ml-12 opacity-0 group-hover:opacity-100 transition duration-500 transform translate-y-2 group-hover:translate-y-0">
+                        Aged basmati, saffron strands, slow cooked.</p>
+                </div>
+                <span class="text-xl text-gray-400 group-hover:text-white font-serif relative z-10">₹380</span>
+                <div
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[200px] rounded-lg overflow-hidden opacity-0 group-hover:opacity-100 transition duration-500 pointer-events-none z-0 rotate-[-2deg] group-hover:rotate-0">
+                    <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=1974&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-20">
+            <button
+                class="border border-white/20 text-white px-10 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-black hover:border-primary transition hover-trigger">
+                View Full Menu
+            </button>
+        </div>
+    </section>
+
+    <!-- Gallery (Parallax Grid) -->
+    <section id="gallery" class="py-32 bg-[#0A0A0A] overflow-hidden" data-scroll-section>
+        <div class="flex gap-6 px-6 w-[120%] -ml-[10%]">
+            <!-- Col 1 -->
+            <div class="flex flex-col gap-6 w-1/4 parallax-col" data-speed="0.1">
+                <div class="img-container rounded-lg h-[400px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=2070&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="img-container rounded-lg h-[300px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=2070&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+            <!-- Col 2 -->
+            <div class="flex flex-col gap-6 w-1/4 parallax-col" data-speed="-0.1">
+                <div class="img-container rounded-lg h-[300px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=2070&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="img-container rounded-lg h-[450px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1974&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+            <!-- Col 3 -->
+            <div class="flex flex-col gap-6 w-1/4 parallax-col" data-speed="0.2">
+                <div class="img-container rounded-lg h-[400px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=2070&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="img-container rounded-lg h-[300px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=2047&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+            <!-- Col 4 -->
+            <div class="flex flex-col gap-6 w-1/4 parallax-col" data-speed="-0.2">
+                <div class="img-container rounded-lg h-[350px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="img-container rounded-lg h-[350px] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?q=80&w=2070&auto=format&fit=crop"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: The Mastermind (Chef) -->
+    <section class="py-32 px-6 md:px-20 relative bg-bg border-t border-white/5" data-scroll-section>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
+            <div class="md:col-span-6 relative fade-up">
+                <div
+                    class="img-container w-full h-[600px] rounded-lg overflow-hidden grayscale hover:grayscale-0 transition-all duration-700">
+                    <img src="https://image2url.com/images/1765000986771-3813f87b-7c61-4647-80b4-03339ef28d59.png"
+                        class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="absolute bottom-10 left-[-20px] bg-surface p-6 border border-white/10 max-w-xs hidden md:block">
+                    <p class="text-primary font-serif italic text-xl">"Cooking is the art of adjustment."</p>
+                </div>
+            </div>
+            <div class="md:col-span-6 space-y-8 fade-up">
+                <span class="text-primary text-xs font-bold tracking-[0.2em] uppercase block mb-4">The Mastermind</span>
+                <h2 class="text-5xl md:text-6xl font-serif leading-tight text-[#F5F5F5]">
+                    Chef <span class="italic text-primary">Mr. Indrasan Gupta</span>
+                </h2>
+                <p class="text-lg text-gray-400 font-light leading-relaxed">
+                    With over 20 years of culinary expertise across India's finest kitchens, Chef Mr.Indrasan returns to his
+                    roots in Gorakhpur. His philosophy is simple: respect the ingredient, honor the tradition, but never
+                    fear innovation.
+                </p>
+                <ul class="space-y-4 pt-4 text-sm text-gray-300 font-light tracking-wide">
+                    <li class="flex items-center gap-4"><span class="w-2 h-2 bg-primary rounded-full"></span> Former
+                        Head Chef at Swad Gorakhpur Ka Hotels</li>
+                    <li class="flex items-center gap-4"><span class="w-2 h-2 bg-primary rounded-full"></span> Michelin
+                        Star Training</li>
+                    <li class="flex items-center gap-4"><span class="w-2 h-2 bg-primary rounded-full"></span>
+                        Sustainable Cooking Advocate</li>
+                </ul>
+                <div class="pt-8">
+                    <img src=""
+                        class="h-12 invert opacity-50">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: Patron's Voice (Testimonials) -->
+    <section class="py-32 bg-[#0C0C0C]" data-scroll-section>
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-20 fade-up">
+                <i class="fas fa-quote-left text-3xl text-primary mb-6 opacity-50"></i>
+                <h2 class="text-4xl md:text-5xl font-serif text-white mb-6">Patron's <span
+                        class="italic text-primary">Voice</span></h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div
+                    class="p-10 border border-white/5 bg-surface hover:border-primary/30 transition-all duration-500 group hover-trigger fade-up">
+                    <div class="flex text-primary mb-6 text-xs gap-1">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-400 font-light leading-relaxed mb-8">
+                        "I never imagined Gorakhpur cuisine could be elevated to this level. The Galouti Kebab melts in
+                        your mouth like butter. An absolute masterpiece."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://image2url.com/images/1765002116113-51ba53a6-b6bc-4941-a8e3-ccdd55f7e2f7.png"
+                            class="w-10 h-10 rounded-full grayscale group-hover:grayscale-0 transition">
+                        <div>
+                            <h4 class="text-white font-serif">Ayodhya Gupta</h4>
+                            <p class="text-[10px] text-primary tracking-widest uppercase">Food Critic</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="p-10 border border-white/5 bg-surface hover:border-primary/30 transition-all duration-500 group hover-trigger fade-up"
+                    style="transition-delay: 0.1s">
+                    <div class="flex text-primary mb-6 text-xs gap-1">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-400 font-light leading-relaxed mb-8">
+                        "The ambience transports you to another era. Perfect for anniversary dinners. The staff knows
+                        the menu inside out and the service is impeccable."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://image2url.com/images/1765002005771-6b9c0421-de72-4cbd-9439-98508de572a5.png"
+                            class="w-10 h-10 rounded-full grayscale group-hover:grayscale-0 transition">
+                        <div>
+                            <h4 class="text-white font-serif">Jyoti Agarwal</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="p-10 border border-white/5 bg-surface hover:border-primary/30 transition-all duration-500 group hover-trigger fade-up"
+                    style="transition-delay: 0.2s">
+                    <div class="flex text-primary mb-6 text-xs gap-1">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-400 font-light leading-relaxed mb-8">
+                        "Finally, a place that understands the balance of spices. The 'Swad Signature' dessert platter
+                        is something I will come back for again and again."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://image2url.com/images/1765002279109-66cb85be-f760-46f3-90b6-b91de37f6b0a.png"
+                            class="w-10 h-10 rounded-full grayscale group-hover:grayscale-0 transition">
+                        <div>
+                            <h4 class="text-white font-serif">Rajesh Dokania</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: Private Dining (Events) -->
+    <section id="events" class="py-32 relative overflow-hidden" data-scroll-section>
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=2070&auto=format&fit=crop"
+                class="w-full h-full object-cover opacity-20 grayscale">
+            <div class="absolute inset-0 bg-gradient-to-r from-bg via-bg/90 to-transparent"></div>
+        </div>
+
+        <div class="container mx-auto px-6 relative z-10 flex items-center h-full">
+            <div class="max-w-2xl space-y-8 fade-up">
+                <span class="text-primary text-xs font-bold tracking-[0.2em] uppercase block mb-4">Private
+                    Gatherings</span>
+                <h2 class="text-5xl md:text-7xl font-serif leading-tight text-[#F5F5F5]">
+                    Celebrate in <br> <span class="italic text-primary">Style.</span>
+                </h2>
+                <p class="text-lg text-gray-400 font-light leading-relaxed">
+                    Host your exclusive events, corporate dinners, or intimate family gatherings in our private dining
+                    suites. Curated menus, dedicated service, and an atmosphere of refined elegance.
+                </p>
+                <div class="pt-6 flex gap-6">
+                    <button
+                        class="bg-primary text-bg px-8 py-3 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white transition hover-trigger">Inquire
+                        Now</button>
+                    <button
+                        class="border border-white/30 text-white px-8 py-3 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white/10 transition hover-trigger">Download
+                        Brochure</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: Newsletter -->
+    <section class="py-24 bg-surface border-y border-white/5" data-scroll-section>
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center fade-up">
+                <h3 class="text-3xl font-serif text-white mb-4">The Epicurean Club</h3>
+                <p class="text-gray-500 text-sm mb-8 font-light">Join our exclusive list for seasonal menu updates,
+                    chef's table invitations, and culinary secrets.</p>
+
+                <div
+                    class="flex flex-col sm:flex-row gap-0 border border-white/10 rounded-full p-1 max-w-lg mx-auto hover:border-primary/50 transition duration-300">
+                    <input type="email" placeholder="Your Email Address"
+                        class="flex-1 bg-transparent px-6 py-3 text-white focus:outline-none placeholder-gray-600 text-sm">
+                    <button
+                        class="bg-white/5 text-white px-8 py-3 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-black transition hover-trigger">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation CTA -->
+    <section class="py-40 px-6 relative z-10" data-scroll-section>
+        <div class="max-w-4xl mx-auto text-center">
+            <p class="text-primary text-xs font-bold tracking-[0.4em] uppercase mb-8">Your Table Awaits</p>
+            <h2 class="text-6xl md:text-8xl font-serif text-white mb-12 leading-none hover-trigger">
+                Taste the <br> <span
+                    class="italic text-white/20 hover:text-primary transition duration-700">Tradition.</span>
+            </h2>
+
+            <form
+                class="grid grid-cols-1 md:grid-cols-3 gap-6 p-2 border border-white/10 rounded-full bg-surface/50 backdrop-blur-sm max-w-3xl mx-auto">
+                <input type="text" placeholder="Date"
+                    class="bg-transparent border-r border-white/10 px-6 py-4 text-white focus:outline-none text-center placeholder-gray-600">
+                <input type="text" placeholder="Guests"
+                    class="bg-transparent border-r border-white/10 px-6 py-4 text-white focus:outline-none text-center placeholder-gray-600">
+                <button
+                    class="bg-primary text-bg rounded-full font-bold uppercase tracking-widest hover:bg-white transition duration-300 hover-trigger">Book
+                    Now</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#050505] py-20 border-t border-white/5 relative z-20" data-scroll-section>
+        <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-start gap-16">
+            <div class="w-full md:w-1/3">
+                <h3 class="font-serif text-3xl text-white mb-6">Swad Gorakhpur Ka.</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    Bringing the culinary heritage of Gorakhpur to the modern palate. An experience of taste, tradition,
+                    and tranquility.
+                </p>
+            </div>
+
+            <div class="flex gap-20">
+                <div>
+                    <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-6">Visit</h4>
+                    <p class="text-gray-500 text-sm mb-2">Golghar, Gorakhpur</p>
+                    <p class="text-gray-500 text-sm">Uttar Pradesh, 273001</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-6">Contact</h4>
+                    <p class="text-gray-500 text-sm mb-2 hover:text-primary cursor-pointer hover-trigger">
+                        hello@swadgorakhpur.com</p>
+                    <p class="text-gray-500 text-sm">+91 8127080305</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <a href="#"
+                    class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-primary hover:text-black transition hover-trigger"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="#"
+                    class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-primary hover:text-black transition hover-trigger"><i
+                        class="fab fa-facebook-f"></i></a>
+            </div>
+        </div>
+        <div class="text-center mt-20 text-white/10 text-xs uppercase tracking-widest">
+            &copy; 2024 Swad Gorakhpur Ka
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. SMOOTH SCROLL (LENIS) ---
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // --- 2. PRELOADER ---
+        window.addEventListener("load", () => {
+            const tl = gsap.timeline();
+
+            // Animate Text
+            tl.to("#load-word", { y: 0, duration: 1, ease: "power4.out" })
+                .to("#load-word", { y: "-100%", duration: 0.8, delay: 0.5, ease: "power4.in" })
+
+                // Open Curtain
+                .to("#curtain", { scaleY: 0, transformOrigin: "top", duration: 1, ease: "power3.inOut" })
+                .to(".loader-text", { opacity: 0, duration: 0.5 }, "-=0.8")
+
+                // Animate Hero
+                .to(".text-reveal", { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, ease: "power3.out" }, "-=0.5")
+                .to("#hero-line", { scaleY: 1, duration: 1.5, ease: "power3.out" }, "-=1");
+        });
+
+        // --- 3. CUSTOM CURSOR & MAGNETIC BUTTONS ---
+        const cursorDot = document.querySelector(".cursor-dot");
+        const cursorOutline = document.querySelector(".cursor-outline");
+
+        window.addEventListener("mousemove", (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            gsap.to(cursorDot, { x: posX, y: posY, duration: 0.1 });
+            gsap.to(cursorOutline, { x: posX - 20, y: posY - 20, duration: 0.5, ease: "power2.out" });
+        });
+
+        // Magnetic Effect
+        document.querySelectorAll('.magnetic-wrap').forEach(btn => {
+            btn.addEventListener("mousemove", (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                gsap.to(btn, { x: x * 0.5, y: y * 0.5, duration: 0.3 });
+                gsap.to(cursorOutline, { scale: 1.5, duration: 0.3 });
+            });
+            btn.addEventListener("mouseleave", () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+                gsap.to(cursorOutline, { scale: 1, duration: 0.3 });
+            });
+        });
+
+        // Hover Triggers
+        document.querySelectorAll('.hover-trigger').forEach(trigger => {
+            trigger.addEventListener("mouseenter", () => {
+                gsap.to(cursorOutline, { scale: 2, backgroundColor: 'rgba(232, 170, 66, 0.1)', borderColor: 'transparent', duration: 0.3 });
+            });
+            trigger.addEventListener("mouseleave", () => {
+                gsap.to(cursorOutline, { scale: 1, backgroundColor: 'transparent', borderColor: 'rgba(232, 170, 66, 0.5)', duration: 0.3 });
+            });
+        });
+
+        // --- 4. PARALLAX & SCROLL ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Parallax
+        gsap.to(".parallax-bg", {
+            yPercent: 30,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Gallery Parallax
+        document.querySelectorAll('.parallax-col').forEach(col => {
+            const speed = col.getAttribute('data-speed');
+            gsap.to(col, {
+                y: () => (1 - speed) * 200,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "#gallery",
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+        });
+
+        // Rotate Animation
+        gsap.to(".rotate-anim", {
+            rotation: 360,
+            repeat: -1,
+            duration: 20,
+            ease: "linear"
+        });
+
+        // Fade Up Sections
+        const fadeUpElements = document.querySelectorAll('.fade-up');
+        fadeUpElements.forEach(el => {
+            gsap.fromTo(el,
+                { opacity: 0, y: 50 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: el,
+                        start: "top 85%",
+                    }
+                }
+            );
+        });
+
+    </script>
+</body>
+
+</html>
